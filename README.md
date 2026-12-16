@@ -4,52 +4,71 @@
 
 ## 运行示例
 
-用 Xcode 打开 [示例工程](Example/MKTimerExample.xcodeproj)，选择 iPhone 模拟器或真机，按 ⌘R。工程通过相对路径引用本地包。[查看完整示例](Example/MKTimerExample.swift)。
+克隆仓库后，在 Xcode 打开 [MKTimerExample.xcodeproj](Example/MKTimerExample.xcodeproj)，选择 iPhone 模拟器或真机，按 ⌘R。示例直接引用本地 Package，可在 [示例源码](Example/MKTimerExample.swift) 中查看完整实现。
 
-在 SwiftUI 视图中用 @State 保存 seconds 和可选的 timer。stop() 调用 invalidate() 后清空引用并将秒数归零。自动回调在主队列执行，离开页面要停止计时器。控制器在闭包中引用自身时使用弱引用。
+UIKit 演示重复计时、暂停与恢复、手动触发、重置、延时执行和 Selector 回调。
 
-## Swift Package Manager
+<img src="Docs/MKTimer1.jpg" width="275" alt="MKTimer 示例">
 
-本地开发时在 Xcode 中选择 File → Add Package Dependencies → Add Local，选择本仓库根目录并勾选 `MKTimer`。使用远程版本时，添加以下依赖，并在目标的 dependencies 中添加 `.product(name: "MKTimer", package: "MKTimer")`。
+## 集成
+
+### Swift Package Manager
+
+在 Xcode 的 Add Package Dependencies 中输入 `https://github.com/Fushanshui-j/MKTimer.git`，选择分支 `main`，将 `MKTimer` 添加到 App Target。手写 Package.swift 时，分别加入以下两项。
 
 ```swift
-.package(url: "https://github.com/Fushanshui-j/MKTimer.git", from: "1.0.0")
+// Package.dependencies
+.package(url: "https://github.com/Fushanshui-j/MKTimer.git", branch: "main")
+
+// target.dependencies
+.product(name: "MKTimer", package: "MKTimer")
 ```
 
-## CocoaPods
-
-在 Podfile 的应用 target 内添加以下一行，按实际目录调整路径，再运行 `pod install` 并打开生成的 workspace。
+### CocoaPods
 
 ```ruby
-pod 'MKTimer', :path => '../MKTimer'
-# 使用远程版本时，可将上面一行替换成下面一行
-# pod 'MKTimer', :git => 'https://github.com/Fushanshui-j/MKTimer.git', :tag => '1.0.0'
+pod 'MKTimer', :git => 'https://github.com/Fushanshui-j/MKTimer.git', :branch => 'main'
 ```
 
-依赖情况：仅使用系统框架。
+执行 `pod install` 后打开工作区。两种方式任选其一。
 
-## 使用片段
+## UIKit 用法
+
+在控制器中强引用计时器，回调中弱引用控制器。自动触发在主队列执行。示例中的数字记录触发次数，不用它精确推算应用进入后台后的时间。
 
 ```swift
 import MKTimer
 
-Text("已计时 \(seconds) 秒").font(.title.monospacedDigit())
-Button("开始或继续") {
-    if let timer { timer.resume() }
-    else {
-        timer = MKTimer(timeInterval: .seconds(1), repeats: true) { _ in
-            seconds += 1
-        }
+private var timer: MKTimer?
+
+func start() {
+    timer?.invalidate()
+    timer = MKTimer(timeInterval: .seconds(1), repeats: true) { [weak self] _ in
+        self?.tick()
     }
 }
-Button("暂停") { timer?.pause() }
-Button("重置") { stop() }
 ```
 
-## 作者
+需要分别指定首次触发延迟和重复间隔时，用 `init(fireTime:timeInterval:repeats:block:)`。也可使用 Target / Action。
 
-[Fushanshui](https://github.com/Fushanshui-j)
+```swift
+timer = MKTimer(timeInterval: .seconds(2), target: self,
+                selector: #selector(fired(_:)), repeats: false)
 
-## 许可
+@objc private func fired(_ sender: MKTimer) {
+    print("执行一次")
+}
+```
 
-见 [LICENSE](LICENSE)。
+| 操作 | 用途 |
+|---|---|
+| `pause()` / `resume()` | 暂停、继续自动触发 |
+| `fire()` | 立即执行回调。单次计时器执行后失效 |
+| `invalidate()` | 停止并清除回调，下次启动需创建新实例 |
+| `isValid` / `isSuspend` | 查询有效性、暂停状态 |
+
+示例在页面离开时停止计时。
+
+## 作者与许可
+
+[Fushanshui](https://github.com/Fushanshui-j) · [LICENSE](LICENSE)
