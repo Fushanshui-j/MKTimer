@@ -10,6 +10,18 @@ UIKit 演示重复计时、暂停与恢复、手动触发、重置、延时执�
 
 <img src="Docs/MKTimer1.jpg" width="275" alt="MKTimer 示例">
 
+## 跟着示例验证计时行为
+
+| 操作 | 观察结果 | 对应代码 |
+| --- | --- | --- |
+| 点「开始」，等两次自动回调 | 计数依次变为 00:01、00:02 | `start()` 创建重复计时器 |
+| 点「暂停」，等两秒，再点「继续」 | 暂停期间数字保持不变，恢复后继续累加 | `pause()`、`resume()` |
+| 计时中点「立即触发」 | 不必等下一个周期就会多计一次 | `fire()` |
+| 点「停止并清零」 | 显示 00:00，再点「开始」会创建新实例 | `reset()` |
+| 分别点「闭包」和「Selector」，每次等两秒 | 两种方式各显示一次完成提示 | `once(selector:)` |
+
+**实际场景**　轮播图适合重复计时，延迟关闭提示适合单次计时。验证码倒计时建议保存截止时间，每次回调重新计算剩余秒数。可以用「立即触发」验证为什么回调次数不能代表实际经过的秒数。
+
 ## 集成
 
 ### Swift Package Manager
@@ -37,9 +49,28 @@ pod 'MKTimer', :git => 'https://github.com/Fushanshui-j/MKTimer.git', :branch =>
 在控制器中强引用计时器，回调中弱引用控制器。自动触发在主队列执行。示例中的数字记录触发次数，不用它精确推算应用进入后台后的时间。
 
 ```swift
+import UIKit
 import MKTimer
 
+// 以下属性和方法放进 UIViewController 子类
 private var timer: MKTimer?
+private var count = 0
+
+private func tick() {
+    count += 1
+    title = "已触发 \(count) 次"
+}
+
+override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    start()
+}
+
+override func viewDidDisappear(_ animated: Bool) {
+    super.viewDidDisappear(animated)
+    timer?.invalidate()
+    timer = nil
+}
 
 func start() {
     timer?.invalidate()
