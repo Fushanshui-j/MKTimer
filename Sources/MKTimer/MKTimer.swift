@@ -10,18 +10,18 @@ import UIKit
 public typealias MKTimeInterval = DispatchTimeInterval
 
 public class MKTimer: NSObject {
-    // MARK: - Propertys
+    // MARK: - Properties
     public private(set) var repeats: Bool
     public private(set) var timeInterval: MKTimeInterval
-    /// Timer 是否有效
-    public private(set) var isValid: Bool
-    /// Timer 是否处于挂起（暂停）状态
-    public private(set) var isSuspend: Bool = false
+    private let lock = NSLock()
+    private var valid = true
+    private var paused = false
+    public var isValid: Bool { lock.withLock { valid } }
+    public var isSuspend: Bool { lock.withLock { paused } }
     private weak var target: AnyObject?
     private var selector: Selector?
     private var block: ((MKTimer) -> Void)?
     private var sourceTimer: DispatchSourceTimer?
-    private var lock: DispatchSemaphore
 
     // MARK: - inits
     public init(fireTime startAfter: MKTimeInterval,
@@ -31,8 +31,6 @@ public class MKTimer: NSObject {
                 repeats yesOrNo: Bool) {
         self.repeats = yesOrNo
         self.timeInterval = interval
-        self.isValid = true
-        self.lock = DispatchSemaphore(value: 1)
         super.init()
         self.target = aTarget
         self.selector = aSelector
@@ -45,8 +43,6 @@ public class MKTimer: NSObject {
                 block: @escaping (MKTimer) -> Void) {
         self.repeats = yesOrNo
         self.timeInterval = interval
-        self.isValid = true
-        self.lock = DispatchSemaphore(value: 1)
         super.init()
         self.block = block
         self.initSourceTimer(fireTime: startAfter, timeInterval: interval)
@@ -54,75 +50,102 @@ public class MKTimer: NSObject {
 
     private func initSourceTimer(fireTime startAfter: MKTimeInterval,
                                  timeInterval interval: MKTimeInterval) {
-        let timer = DispatchSource.makeTimerSource(queue: DispatchQueue.main)
+        if repeats {
+            switch interval {
+            case .seconds(let value), .milliseconds(let value), .microseconds(let value), .nanoseconds(let value):
+                guard value > 0 else {
+                    // 无效的重复间隔不能让主队列持续空转。
+                    invalidate()
+                    return
+                }
+            case .never: break
+            @unknown default: break
+            }
+        }
+        let timer = DispatchSource.makeTimerSource(queue: .main)
         let initial = DispatchTime.now() + startAfter
-        timer.schedule(deadline: initial, repeating: interval, leeway: .nanoseconds(0))
+        if repeats {
+            timer.schedule(deadline: initial, repeating: interval)
+        } else {
+            timer.schedule(deadline: initial)
+        }
         timer.setEventHandler(handler: { [weak self] in
             guard let `self` = self else { return }
-            self.fire()
+            self.fire(automatic: true)
         })
-        timer.resume()
         self.sourceTimer = timer
+        timer.resume()
     }
 
     // MARK: - invalidate、fire
+    // 调用者持锁。挂起的 DispatchSource 释放前必须平衡 suspend。
+    private func invalidateLocked() {
+        guard valid else { return }
+        valid = false
+        if paused { sourceTimer?.resume() }
+        paused = false
+        sourceTimer?.cancel()
+        sourceTimer = nil
+        target = nil
+        block = nil
+    }
+
     public func invalidate() {
-        self.lock.wait()
-        if self.isValid {
-            if self.isSuspend == true {
-                self.sourceTimer?.resume()
-                self.isSuspend = false
-            }
-            self.sourceTimer?.cancel()
-            self.sourceTimer = nil
-            self.target = nil
-            self.block = nil
-            self.isValid = false
+        // 在解锁后释放回调捕获的对象，避免其 deinit 重入同一把锁。
+        let retained = lock.withLock {
+            let callback = block
+            invalidateLocked()
+            return callback
         }
-        self.lock.signal()
+        withExtendedLifetime(retained) {}
     }
 
     public func fire() {
-        if !self.isValid { return }
+        fire(automatic: false)
+    }
 
-        self.lock.wait()
-        if let target = self.target {
-            self.lock.signal()
-            _ = target.perform(self.selector, with: self)
-            if !self.repeats {
-                self.invalidate()
+    private func fire(automatic: Bool) {
+        lock.lock()
+        guard valid, !automatic || !paused else {
+            lock.unlock()
+            return
+        }
+        let receiver = target
+        let action = selector
+        let callback = block
+        // 先消费单次事件，再在锁外执行用户代码，防止回调重入。
+        if !repeats || (receiver == nil && callback == nil) {
+            invalidateLocked()
+        }
+        lock.unlock()
+
+        if let receiver, let action {
+            guard receiver.responds(to: action) else {
+                invalidate()
+                return
             }
-        } else if let block = self.block {
-            self.lock.signal()
-            block(self)
-            if !self.repeats {
-                self.invalidate()
-            }
+            _ = receiver.perform(action, with: self)
         } else {
-            self.lock.signal()
-            self.invalidate()
+            callback?(self)
         }
     }
 
     public func pause() {
-        self.lock.wait()
-        if self.isSuspend == false {
-            self.sourceTimer?.suspend()
-            self.isSuspend = true
+        lock.withLock {
+            guard valid, !paused else { return }
+            sourceTimer?.suspend()
+            paused = true
         }
-        self.lock.signal()
     }
 
     public func resume() {
-        self.lock.wait()
-        if self.isSuspend == true {
-            self.sourceTimer?.resume()
-            self.isSuspend = false
+        lock.withLock {
+            guard valid, paused else { return }
+            sourceTimer?.resume()
+            paused = false
         }
-        self.lock.signal()
     }
 
-    // MARK: - deinit
     deinit {
         self.invalidate()
     }
