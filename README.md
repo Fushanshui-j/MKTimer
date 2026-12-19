@@ -46,7 +46,7 @@ pod 'MKTimer', :git => 'https://github.com/Fushanshui-j/MKTimer.git', :branch =>
 
 ## UIKit 用法
 
-在控制器中强引用计时器，回调中弱引用控制器。自动触发在主队列执行。示例中的数字记录触发次数，不用它精确推算应用进入后台后的时间。
+在控制器中强引用计时器，回调中弱引用控制器。自动触发在主队列执行。手动触发的 `fire()` 标注了 `@MainActor`，可在主执行器上直接调用 `timer.fire()`。从其他执行器发起操作时，请通过主执行器隔离的控制器或 ViewModel 调用，避免跨执行器传递计时器实例。示例中的数字记录触发次数，不用它精确推算应用进入后台后的时间。
 
 ```swift
 import UIKit
@@ -94,7 +94,7 @@ timer = MKTimer(timeInterval: .seconds(2), target: self,
 | 操作 | 用途 |
 |---|---|
 | `pause()` / `resume()` | 暂停、继续自动触发 |
-| `fire()` | 立即执行回调。单次计时器执行后失效 |
+| `fire()` | 在主执行器上同步执行回调。单次计时器执行后失效 |
 | `invalidate()` | 停止并清除回调，下次启动需创建新实例 |
 | `isValid` / `isSuspend` | 查询有效性、暂停状态 |
 

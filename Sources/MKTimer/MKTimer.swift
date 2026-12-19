@@ -100,7 +100,8 @@ public class MKTimer: NSObject {
         withExtendedLifetime(retained) {}
     }
 
-    public func fire() {
+    /// 在主执行器上同步触发一次，与自动计时使用相同的 UI 执行环境。
+    @MainActor public func fire() {
         fire(automatic: false)
     }
 
