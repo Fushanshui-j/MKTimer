@@ -1,0 +1,16 @@
+PODS:
+  - MKTimer (1.0.0)
+
+DEPENDENCIES:
+  - MKTimer (from `../`)
+
+EXTERNAL SOURCES:
+  MKTimer:
+    :path: "../"
+
+SPEC CHECKSUMS:
+  MKTimer: 964eb06002f193fdc312d73c78ca6c85719479af
+
+PODFILE CHECKSUM: 964abcd2490911be3ca3b92170e0d5c37cc8628c
+
+COCOAPODS: 1.17.0

@@ -7,14 +7,24 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0A2FBD45B4CF32784A23251D /* MKTimerExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C242B0C38E9B7350326F048 /* MKTimerExample.swift */; };
+		C11E10011AFB9204008FB001 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = C11E10011AFB9204008FB101 /* Main.storyboard */; };
+		C11E10021AFB9204008FB002 /* LaunchScreen.xib in Resources */ = {isa = PBXBuildFile; fileRef = C11E10021AFB9204008FB102 /* LaunchScreen.xib */; };
+		C11E10031AFB9204008FB003 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C11E10031AFB9204008FB103 /* Images.xcassets */; };
+		C11E00011AFB9204008FB801 /* MKTimerExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = C11E00011AFB9204008FB901 /* MKTimerExample.swift */; };
+		C11E00021AFB9204008FB802 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C11E00021AFB9204008FB902 /* ViewController.swift */; };
+		0A2FBD45B4CF32784A23251D /* MKTimerAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C242B0C38E9B7350326F048 /* MKTimerAppDelegate.swift */; };
 		7C5B3594912E9ADFA3CA1E68 /* MKTimer in Frameworks */ = {isa = PBXBuildFile; productRef = 512DF30513D16FFA95A20FF0 /* MKTimer */; };
 		AE1EC5B2F41C8342912DEFB6 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 78EE07ACE69A633FFE15BCCF /* Foundation.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		C11E10011AFB9204008FB101 /* Main.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Main.storyboard; path = MKTimer/Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		C11E10021AFB9204008FB102 /* LaunchScreen.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = LaunchScreen.xib; path = MKTimer/Base.lproj/LaunchScreen.xib; sourceTree = "<group>"; };
+		C11E10031AFB9204008FB103 /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = MKTimer/Images.xcassets; sourceTree = "<group>"; };
+		C11E00011AFB9204008FB901 /* MKTimerExample.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MKTimerExample.swift; path = MKTimer/MKTimerExample.swift; sourceTree = "<group>"; };
+		C11E00021AFB9204008FB902 /* ViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ViewController.swift; path = MKTimer/ViewController.swift; sourceTree = "<group>"; };
 		2155E4B2CBB126391CB4AD11 /* MKTimerExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MKTimerExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		6C242B0C38E9B7350326F048 /* MKTimerExample.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MKTimerExample.swift; sourceTree = "<group>"; };
+		6C242B0C38E9B7350326F048 /* MKTimerAppDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MKTimer/AppDelegate.swift; sourceTree = "<group>"; };
 		78EE07ACE69A633FFE15BCCF /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
 
@@ -52,7 +62,7 @@
 			children = (
 				C9E854B0D246EC56C3E4BE39 /* Products */,
 				7E6B28973D0CDB45D5DDF2D8 /* Frameworks */,
-				6C242B0C38E9B7350326F048 /* MKTimerExample.swift */,
+				6C242B0C38E9B7350326F048 /* MKTimerAppDelegate.swift */,
 			);
 			sourceTree = "<group>";
 		};
@@ -124,6 +134,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C11E10011AFB9204008FB001 /* Main.storyboard in Resources */,
+				C11E10021AFB9204008FB002 /* LaunchScreen.xib in Resources */,
+				C11E10031AFB9204008FB003 /* Images.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -134,7 +147,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0A2FBD45B4CF32784A23251D /* MKTimerExample.swift in Sources */,
+				0A2FBD45B4CF32784A23251D /* MKTimerAppDelegate.swift in Sources */,
+				C11E00011AFB9204008FB801 /* MKTimerExample.swift in Sources */,
+				C11E00021AFB9204008FB802 /* ViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -210,9 +225,8 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MKTimer/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.0;
@@ -231,9 +245,8 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MKTimer/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.0;

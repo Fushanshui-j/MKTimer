@@ -3,32 +3,6 @@
 import UIKit
 import MKTimer
 
-@main
-final class MKAppDelegate: UIResponder, UIApplicationDelegate {
-    func application(_ application: UIApplication,
-                     configurationForConnecting session: UISceneSession,
-                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        let configuration = UISceneConfiguration(name: nil, sessionRole: session.role)
-        configuration.delegateClass = MKSceneDelegate.self
-        return configuration
-    }
-}
-
-final class MKSceneDelegate: UIResponder, UIWindowSceneDelegate {
-    var window: UIWindow?
-
-    func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
-               options connectionOptions: UIScene.ConnectionOptions) {
-        guard let scene = scene as? UIWindowScene else { return }
-        let window = UIWindow(windowScene: scene)
-        let navigation = UINavigationController(rootViewController: MKDemoController())
-        navigation.view.tintColor = .systemIndigo
-        window.rootViewController = navigation
-        window.makeKeyAndVisible()
-        self.window = window
-    }
-}
-
 
 /// 垂直排列演示内容，窄屏和横屏下可滚动。
 @MainActor

@@ -7,6 +7,6 @@ let package = Package(
     products: [.library(name: "MKTimer", targets: ["MKTimer"])],
     dependencies: [],
     targets: [
-        .target(name: "MKTimer", dependencies: [])
+        .target(name: "MKTimer", dependencies: [], path: "MKTimer/Classes")
     ]
 )
